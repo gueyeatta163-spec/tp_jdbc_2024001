@@ -78,3 +78,14 @@ Lorsqu'on essaie d'ajouter le titulaire `Ndeye N'Diaye`, MariaDB déclenche une 
 Cela est dû à l'apostrophe dans le nom. Comme la requête SQL est construite par concaténation, l'apostrophe ferme prématurément la chaîne de caractères et provoque une erreur de syntaxe.
 
 Pour éviter ce problème, on utilisera les requêtes préparées (`PreparedStatement`).
+**12. Que se passe-t-il si on appelle `rs.getString("numero")` sans avoir appelé `rs.next()` ?**
+
+Une exception `SQLException` est déclenchée, car le curseur du ResultSet est encore placé avant la première ligne. Il faut appeler `rs.next()` avant de lire les colonnes.
+
+**13. Dans `trouver`, pourquoi un `if (rs.next())` suffit-il, sans `while` ?**
+
+Parce que le numéro du compte est une clé primaire. Il est donc unique : la requête ne peut retourner qu'un seul compte au maximum.
+
+**14. Pourquoi faire la somme en SQL avec `SUM` plutôt que de charger tous les comptes en Java ?**
+
+Parce que SQL effectue directement le calcul dans la base de données. Cela évite de transférer tous les comptes en Java et rend le traitement plus efficace.
