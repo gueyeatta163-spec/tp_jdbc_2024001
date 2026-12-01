@@ -1,7 +1,9 @@
-
 package sn.isep.isepcash;
 
 import java.io.IOException;
+import java.sql.Connection;
+import java.sql.Statement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Map;
 
@@ -95,29 +97,95 @@ public class Main {
 
             System.out.println("\nPARTIE 7 : DELETE");
 
-            // 1. Supprimer le compte 751112222
             int suppression1 = gestion.supprimer("751112222");
 
             System.out.println("Suppression 751112222 : "
                     + suppression1 + " ligne(s)");
 
-            // 2. Essayer de supprimer le même compte une deuxième fois
             int suppression2 = gestion.supprimer("751112222");
 
             System.out.println("Suppression 751112222 : "
                     + suppression2 + " ligne(s)");
 
-            // 3. Retirer 15000 du compte 701234500
             gestion.deposer("701234500", -15000);
 
-            // 4. Supprimer tous les comptes ayant un solde nul
             int suppressionSoldesNuls = gestion.supprimerSoldesNuls();
 
             System.out.println("Soldes nuls supprimes : "
                     + suppressionSoldesNuls);
 
-            // 5. Afficher les comptes restants
             System.out.println("\nComptes après DELETE :");
+
+            for (Compte c : gestion.lister()) {
+                System.out.println(c);
+            }
+
+            // PARTIE 8 : ALTER TABLE
+
+            System.out.println("\nPARTIE 8 : ALTER TABLE");
+
+            // 1. Ajouter la colonne email
+            gestion.ajouterColonne("email VARCHAR(100)");
+
+            // 2. Ajouter la colonne ville
+            gestion.ajouterColonne(
+                    "ville VARCHAR(40) NOT NULL DEFAULT 'Dakar'");
+
+            // 3. Modifier la taille de titulaire
+            gestion.modifierColonne("titulaire VARCHAR(120) NOT NULL");
+
+            // 4. Renommer email en courriel
+            gestion.renommerColonne("email", "courriel");
+
+            // 5. Afficher les colonnes
+            System.out.println("\nColonnes après ALTER TABLE :");
+
+            for (String colonne : gestion.colonnes()) {
+                System.out.println(colonne);
+            }
+
+            // 6. Modifier les informations d'Awa Diop
+            try (Connection con = bd.ouvrir();
+                 Statement st = con.createStatement()) {
+
+                String sql = "UPDATE compte "
+                        + "SET courriel = 'awa.diop@isep.sn', "
+                        + "ville = 'Thies' "
+                        + "WHERE numero = '771234567'";
+
+                st.executeUpdate(sql);
+            }
+
+            // Afficher les informations
+            System.out.println("\nInformations des comptes :");
+
+            try (Connection con = bd.ouvrir();
+                 Statement st = con.createStatement();
+                 ResultSet rs = st.executeQuery(
+                         "SELECT numero, titulaire, ville, courriel "
+                         + "FROM compte ORDER BY numero")) {
+
+                while (rs.next()) {
+
+                    System.out.println(
+                            rs.getString("numero") + " "
+                            + rs.getString("titulaire") + " "
+                            + rs.getString("ville") + " "
+                            + rs.getString("courriel")
+                    );
+                }
+            }
+
+            // 7. Supprimer la colonne courriel
+            gestion.supprimerColonne("courriel");
+
+            System.out.println("\nApres DROP COLUMN :");
+
+            for (String colonne : gestion.colonnes()) {
+                System.out.println(colonne);
+            }
+
+            System.out.println("\nComptes après DROP COLUMN :");
 
             for (Compte c : gestion.lister()) {
                 System.out.println(c);

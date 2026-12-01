@@ -114,3 +114,6 @@ Exemple :
 
 
 SELECT * FROM compte WHERE solde = 0;
+Q19 : La valeur par défaut Dakar est attribuée aux lignes existantes. La colonne courriel contient NULL car aucune valeur par défaut n'a été définie.
+Q20 : Réduire titulaire à VARCHAR(5) peut provoquer une erreur, car certains noms dépassent cinq caractères. Cela évite une perte de données.
+Q21 : lister() fonctionne toujours parce que cette méthode utilise uniquement numero, titulaire, type et solde. Elle ne dépend pas de courriel.

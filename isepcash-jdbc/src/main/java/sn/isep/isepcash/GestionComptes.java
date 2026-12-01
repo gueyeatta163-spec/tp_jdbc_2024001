@@ -1,4 +1,3 @@
-
 package sn.isep.isepcash;
 
 import java.sql.Connection;
@@ -29,7 +28,6 @@ public class GestionComptes {
 
     // PARTIE 3 : CREATE TABLE
 
-    // Créer la table compte
     public void creerTable() throws SQLException {
 
         executer("DROP TABLE IF EXISTS compte");
@@ -66,7 +64,6 @@ public class GestionComptes {
 
     // PARTIE 4 : INSERT
 
-    // Ajouter un compte
     public boolean ajouter(Compte c) throws SQLException {
 
         String sql = "INSERT INTO compte (numero, titulaire, type, solde) VALUES ('"
@@ -90,7 +87,6 @@ public class GestionComptes {
 
     // PARTIE 5 : SELECT
 
-    // Récupérer les comptes
     private List<Compte> selectionner(String sql) throws SQLException {
 
         List<Compte> comptes = new ArrayList<>();
@@ -115,7 +111,6 @@ public class GestionComptes {
         return comptes;
     }
 
-    // Lister tous les comptes
     public List<Compte> lister() throws SQLException {
 
         String sql = "SELECT * FROM compte ORDER BY numero";
@@ -123,7 +118,6 @@ public class GestionComptes {
         return selectionner(sql);
     }
 
-    // Trouver un compte
     public Compte trouver(String numero) throws SQLException {
 
         String sql = "SELECT * FROM compte WHERE numero = '" + numero + "'";
@@ -137,7 +131,6 @@ public class GestionComptes {
         return comptes.get(0);
     }
 
-    // Lister les comptes par type
     public List<Compte> listerParType(String type) throws SQLException {
 
         String sql = "SELECT * FROM compte WHERE type = '" + type
@@ -146,7 +139,6 @@ public class GestionComptes {
         return selectionner(sql);
     }
 
-    // Comptes ayant un solde minimum
     public List<Compte> soldeAuMoins(long seuil) throws SQLException {
 
         String sql = "SELECT * FROM compte WHERE solde >= "
@@ -155,7 +147,6 @@ public class GestionComptes {
         return selectionner(sql);
     }
 
-    // Statistiques par type
     public Map<String, long[]> statistiquesParType() throws SQLException {
 
         Map<String, long[]> statistiques = new LinkedHashMap<>();
@@ -183,7 +174,6 @@ public class GestionComptes {
 
     // PARTIE 6 : UPDATE
 
-    // Déposer de l'argent
     public int deposer(String numero, long montant) throws SQLException {
 
         String sql = "UPDATE compte SET solde = solde + "
@@ -192,7 +182,6 @@ public class GestionComptes {
         return executer(sql);
     }
 
-    // Modifier le titulaire
     public int changerTitulaire(String numero, String titulaire)
             throws SQLException {
 
@@ -202,7 +191,6 @@ public class GestionComptes {
         return executer(sql);
     }
 
-    // Ajouter un bonus par type
     public int bonusParType(String type, long bonus) throws SQLException {
 
         String sql = "UPDATE compte SET solde = solde + "
@@ -213,7 +201,6 @@ public class GestionComptes {
 
     // PARTIE 7 : DELETE
 
-    // Supprimer un compte par son numéro
     public int supprimer(String numero) throws SQLException {
 
         String sql = "DELETE FROM compte WHERE numero = '" + numero + "'";
@@ -221,11 +208,47 @@ public class GestionComptes {
         return executer(sql);
     }
 
-    // Supprimer tous les comptes dont le solde est égal à zéro
     public int supprimerSoldesNuls() throws SQLException {
 
         String sql = "DELETE FROM compte WHERE solde = 0";
 
         return executer(sql);
+    }
+
+    // PARTIE 8 : ALTER TABLE
+
+    // Ajouter une colonne
+    public void ajouterColonne(String definition) throws SQLException {
+
+        String sql = "ALTER TABLE compte ADD COLUMN " + definition;
+
+        executer(sql);
+    }
+
+    // Modifier une colonne
+    public void modifierColonne(String definition) throws SQLException {
+
+        String sql = "ALTER TABLE compte MODIFY COLUMN " + definition;
+
+        executer(sql);
+    }
+
+    // Renommer une colonne
+    // Syntaxe compatible avec MariaDB 10.4 pour notre colonne email
+    public void renommerColonne(String ancien, String nouveau)
+            throws SQLException {
+
+        String sql = "ALTER TABLE compte CHANGE COLUMN "
+                + ancien + " " + nouveau + " VARCHAR(100)";
+
+        executer(sql);
+    }
+
+    // Supprimer une colonne
+    public void supprimerColonne(String nom) throws SQLException {
+
+        String sql = "ALTER TABLE compte DROP COLUMN " + nom;
+
+        executer(sql);
     }
 }
