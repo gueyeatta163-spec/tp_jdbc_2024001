@@ -6,6 +6,7 @@ import java.sql.Statement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Map;
+import java.util.Scanner;
 
 public class Main {
 
@@ -124,27 +125,21 @@ public class Main {
 
             System.out.println("\nPARTIE 8 : ALTER TABLE");
 
-            // 1. Ajouter la colonne email
             gestion.ajouterColonne("email VARCHAR(100)");
 
-            // 2. Ajouter la colonne ville
             gestion.ajouterColonne(
                     "ville VARCHAR(40) NOT NULL DEFAULT 'Dakar'");
 
-            // 3. Modifier la taille de titulaire
             gestion.modifierColonne("titulaire VARCHAR(120) NOT NULL");
 
-            // 4. Renommer email en courriel
             gestion.renommerColonne("email", "courriel");
 
-            // 5. Afficher les colonnes
             System.out.println("\nColonnes après ALTER TABLE :");
 
             for (String colonne : gestion.colonnes()) {
                 System.out.println(colonne);
             }
 
-            // 6. Modifier les informations d'Awa Diop
             try (Connection con = bd.ouvrir();
                  Statement st = con.createStatement()) {
 
@@ -156,7 +151,6 @@ public class Main {
                 st.executeUpdate(sql);
             }
 
-            // Afficher les informations
             System.out.println("\nInformations des comptes :");
 
             try (Connection con = bd.ouvrir();
@@ -166,7 +160,6 @@ public class Main {
                          + "FROM compte ORDER BY numero")) {
 
                 while (rs.next()) {
-
                     System.out.println(
                             rs.getString("numero") + " "
                             + rs.getString("titulaire") + " "
@@ -176,7 +169,6 @@ public class Main {
                 }
             }
 
-            // 7. Supprimer la colonne courriel
             gestion.supprimerColonne("courriel");
 
             System.out.println("\nApres DROP COLUMN :");
@@ -191,8 +183,127 @@ public class Main {
                 System.out.println(c);
             }
 
+            // BONUS 1 : MENU CONSOLE
+
+            System.out.println("\nBONUS 1 : MENU CONSOLE");
+
+            menu(gestion);
+
         } catch (IOException | SQLException e) {
             System.out.println("Erreur : " + e.getMessage());
         }
+    }
+
+    // MENU INTERACTIF
+
+    public static void menu(GestionComptes gestion) throws SQLException {
+
+        Scanner scanner = new Scanner(System.in);
+        int choix = 0;
+
+        do {
+            System.out.println("\n===== MENU ISEPCASH =====");
+            System.out.println("1. Lister les comptes");
+            System.out.println("2. Rechercher un compte");
+            System.out.println("3. Ajouter un compte");
+            System.out.println("4. Déposer de l'argent");
+            System.out.println("5. Supprimer un compte");
+            System.out.println("6. Quitter");
+            System.out.print("Votre choix : ");
+
+            try {
+                choix = Integer.parseInt(scanner.nextLine());
+
+                switch (choix) {
+
+                    case 1:
+                        System.out.println("\nListe des comptes :");
+
+                        for (Compte c : gestion.lister()) {
+                            System.out.println(c);
+                        }
+                        break;
+
+                    case 2:
+                        System.out.print("Numéro du compte : ");
+                        String numeroRecherche = scanner.nextLine();
+
+                        Compte compte = gestion.trouver(numeroRecherche);
+
+                        if (compte != null) {
+                            System.out.println(compte);
+                        } else {
+                            System.out.println("Compte introuvable.");
+                        }
+                        break;
+
+                    case 3:
+                        System.out.print("Numéro : ");
+                        String numero = scanner.nextLine();
+
+                        System.out.print("Titulaire : ");
+                        String titulaire = scanner.nextLine();
+
+                        System.out.print("Type (STD, PRM ou MAR) : ");
+                        String type = scanner.nextLine();
+
+                        System.out.print("Solde : ");
+                        long solde = Long.parseLong(scanner.nextLine());
+
+                        Compte nouveau = new Compte(
+                                numero, titulaire, type, solde
+                        );
+
+                        if (gestion.ajouter(nouveau)) {
+                            System.out.println("Compte ajouté avec succès.");
+                        } else {
+                            System.out.println("Impossible d'ajouter le compte.");
+                        }
+                        break;
+
+                    case 4:
+                        System.out.print("Numéro du compte : ");
+                        String numeroDepot = scanner.nextLine();
+
+                        System.out.print("Montant à déposer : ");
+                        long montant = Long.parseLong(scanner.nextLine());
+
+                        if (montant <= 0) {
+                            System.out.println("Le montant doit être positif.");
+                        } else {
+                            int resultat = gestion.deposer(numeroDepot, montant);
+
+                            System.out.println(
+                                    resultat + " ligne(s) modifiée(s)."
+                            );
+                        }
+                        break;
+
+                    case 5:
+                        System.out.print("Numéro du compte à supprimer : ");
+                        String numeroSuppression = scanner.nextLine();
+
+                        int resultat = gestion.supprimer(numeroSuppression);
+
+                        System.out.println(
+                                resultat + " compte(s) supprimé(s)."
+                        );
+                        break;
+
+                    case 6:
+                        System.out.println(
+                                "Merci d'avoir utilisé IsepCash !"
+                        );
+                        break;
+
+                    default:
+                        System.out.println("Choix invalide.");
+                }
+
+            } catch (NumberFormatException e) {
+                System.out.println("Veuillez saisir un nombre valide.");
+            }
+
+        } while (choix != 6);
     }
 }
