@@ -62,3 +62,19 @@ Cette instruction permet de supprimer la table si elle existe déjà avant de la
 **9. Pourquoi colonnes() utilise-t-elle executeQuery et pas executeUpdate ?**
 
 Parce que `SHOW COLUMNS` récupère des informations sur les colonnes et renvoie un `ResultSet`. `executeQuery()` permet de lire ces résultats.
+Lorsqu'on ajoute un compte avec un numéro déjà existant, MySQL déclenche une exception :
+
+`java.sql.SQLIntegrityConstraintViolationException`
+
+Message obtenu :
+
+`Duplicate entry '771234567' for key 'PRIMARY'`
+
+Cela signifie que le numéro existe déjà dans la table et qu'il ne peut pas être ajouté une deuxième fois, car il est la clé primaire.
+Lorsqu'on essaie d'ajouter le titulaire `Ndeye N'Diaye`, MariaDB déclenche une exception :
+
+`java.sql.SQLSyntaxErrorException`
+
+Cela est dû à l'apostrophe dans le nom. Comme la requête SQL est construite par concaténation, l'apostrophe ferme prématurément la chaîne de caractères et provoque une erreur de syntaxe.
+
+Pour éviter ce problème, on utilisera les requêtes préparées (`PreparedStatement`).

@@ -1,10 +1,9 @@
-
 package sn.isep.isepcash;
 
 import java.sql.Connection;
+import java.sql.Statement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,52 +15,65 @@ public class GestionComptes {
         this.bd = bd;
     }
 
-    // Exécuter une requête SQL
     private int executer(String sql) throws SQLException {
-
-        try (Connection cx = bd.ouvrir();
-             Statement st = cx.createStatement()) {
+        try (Connection con = bd.ouvrir();
+             Statement st = con.createStatement()) {
 
             return st.executeUpdate(sql);
         }
     }
 
-    // Créer la table compte
     public void creerTable() throws SQLException {
 
         executer("DROP TABLE IF EXISTS compte");
 
-        String sql = """
-            CREATE TABLE compte (
-                numero VARCHAR(9) PRIMARY KEY,
-                titulaire VARCHAR(80) NOT NULL,
-                type CHAR(3) NOT NULL,
-                solde BIGINT NOT NULL DEFAULT 0
-            )
-            """;
+        String sql = "CREATE TABLE compte ("
+                + "numero VARCHAR(9) PRIMARY KEY, "
+                + "titulaire VARCHAR(80) NOT NULL, "
+                + "type CHAR(3) NOT NULL, "
+                + "solde BIGINT NOT NULL DEFAULT 0"
+                + ")";
 
         executer(sql);
+
+        System.out.println("Table compte créée avec succès !");
     }
 
-    // Récupérer les colonnes de la table
     public List<String> colonnes() throws SQLException {
 
         List<String> resultat = new ArrayList<>();
 
-        String sql = "SHOW COLUMNS FROM compte";
-
-        try (Connection cx = bd.ouvrir();
-             Statement st = cx.createStatement();
-             ResultSet rs = st.executeQuery(sql)) {
+        try (Connection con = bd.ouvrir();
+             Statement st = con.createStatement();
+             ResultSet rs = st.executeQuery("SHOW COLUMNS FROM compte")) {
 
             while (rs.next()) {
-                String colonne = rs.getString("Field");
-                String type = rs.getString("Type");
-
-                resultat.add(colonne + " " + type);
+                resultat.add(rs.getString("Field") + " "
+                        + rs.getString("Type"));
             }
         }
 
         return resultat;
+    }
+
+    public boolean ajouter(Compte c) throws SQLException {
+
+        String sql = "INSERT INTO compte (numero, titulaire, type, solde) VALUES ('"
+                + c.getNumero() + "', '"
+                + c.getTitulaire() + "', '"
+                + c.getType() + "', "
+                + c.getSolde() + ")";
+
+        try {
+            return executer(sql) == 1;
+
+        } catch (SQLException e) {
+
+            if (e.getErrorCode() == 1062) {
+                return false;
+            }
+
+            throw e;
+        }
     }
 }
