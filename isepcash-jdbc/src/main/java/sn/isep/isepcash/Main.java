@@ -183,6 +183,19 @@ public class Main {
                 System.out.println(c);
             }
 
+            // BONUS 2 : AFFICHAGE GENERIQUE
+
+            System.out.println("\nBONUS 2 : AFFICHAGE GENERIQUE");
+
+            System.out.println("\nTous les comptes :");
+            gestion.afficher("SELECT * FROM compte");
+
+            System.out.println("\nComptes de type STD :");
+
+            gestion.afficher(
+                    "SELECT numero, titulaire, solde FROM compte WHERE type = 'STD'"
+            );
+
             // BONUS 1 : MENU CONSOLE
 
             System.out.println("\nBONUS 1 : MENU CONSOLE");
