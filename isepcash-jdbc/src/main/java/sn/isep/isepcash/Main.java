@@ -55,7 +55,6 @@ public class Main {
                     gestion.statistiquesParType();
 
             for (Map.Entry<String, long[]> entree : statistiques.entrySet()) {
-
                 System.out.println(entree.getKey() + " : "
                         + entree.getValue()[0] + " compte(s), "
                         + entree.getValue()[1] + " FCFA");
@@ -65,33 +64,60 @@ public class Main {
 
             System.out.println("\nPARTIE 6 : UPDATE");
 
-            // 1. Déposer 50 000 sur le compte 761010101
             int depot1 = gestion.deposer("761010101", 50000);
 
             System.out.println("Depot sur 761010101 : "
                     + depot1 + " ligne(s)");
 
-            // 2. Déposer sur un compte inexistant
             int depot2 = gestion.deposer("700000000", 50000);
 
             System.out.println("Depot sur 700000000 : "
                     + depot2 + " ligne(s)");
 
-            // 3. Changer le titulaire
             int changement = gestion.changerTitulaire(
                     "701234500", "Fatou Sarr Diallo");
 
             System.out.println("Nouveau titulaire : "
                     + changement + " ligne(s)");
 
-            // 4. Ajouter un bonus de 1000 aux comptes PRM
             int bonus = gestion.bonusParType("PRM", 1000);
 
             System.out.println("Bonus PRM : "
                     + bonus + " ligne(s)");
 
-            // 5. Afficher tous les comptes après modification
             System.out.println("\nComptes après UPDATE :");
+
+            for (Compte c : gestion.lister()) {
+                System.out.println(c);
+            }
+
+            // PARTIE 7 : DELETE
+
+            System.out.println("\nPARTIE 7 : DELETE");
+
+            // 1. Supprimer le compte 751112222
+            int suppression1 = gestion.supprimer("751112222");
+
+            System.out.println("Suppression 751112222 : "
+                    + suppression1 + " ligne(s)");
+
+            // 2. Essayer de supprimer le même compte une deuxième fois
+            int suppression2 = gestion.supprimer("751112222");
+
+            System.out.println("Suppression 751112222 : "
+                    + suppression2 + " ligne(s)");
+
+            // 3. Retirer 15000 du compte 701234500
+            gestion.deposer("701234500", -15000);
+
+            // 4. Supprimer tous les comptes ayant un solde nul
+            int suppressionSoldesNuls = gestion.supprimerSoldesNuls();
+
+            System.out.println("Soldes nuls supprimes : "
+                    + suppressionSoldesNuls);
+
+            // 5. Afficher les comptes restants
+            System.out.println("\nComptes après DELETE :");
 
             for (Compte c : gestion.lister()) {
                 System.out.println(c);

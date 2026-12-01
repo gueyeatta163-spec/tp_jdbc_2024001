@@ -100,3 +100,17 @@ Parce que l'opération est directement effectuée dans la base de données. Cela
 **Réponse :**
 
 Sans la clause `WHERE`, la requête aurait ajouté le bonus à tous les comptes de la table, quel que soit leur type. Le nombre de lignes modifiées aurait donc correspondu au nombre total de comptes.
+### Question 17
+
+- `DELETE FROM compte` : supprime les lignes de la table. Avec `WHERE`, on choisit les lignes à supprimer.
+- `TRUNCATE TABLE compte` : supprime toutes les lignes, mais conserve la structure de la table.
+- `DROP TABLE compte` : supprime complètement la table et sa structure.
+
+### Question 18
+
+Avant un DELETE avec un WHERE compliqué, j'exécute d'abord un SELECT avec le même WHERE pour vérifier les lignes concernées.
+
+Exemple :
+
+
+SELECT * FROM compte WHERE solde = 0;

@@ -27,6 +27,8 @@ public class GestionComptes {
         }
     }
 
+    // PARTIE 3 : CREATE TABLE
+
     // Créer la table compte
     public void creerTable() throws SQLException {
 
@@ -62,6 +64,8 @@ public class GestionComptes {
         return resultat;
     }
 
+    // PARTIE 4 : INSERT
+
     // Ajouter un compte
     public boolean ajouter(Compte c) throws SQLException {
 
@@ -83,6 +87,8 @@ public class GestionComptes {
             throw e;
         }
     }
+
+    // PARTIE 5 : SELECT
 
     // Récupérer les comptes
     private List<Compte> selectionner(String sql) throws SQLException {
@@ -205,4 +211,21 @@ public class GestionComptes {
         return executer(sql);
     }
 
+    // PARTIE 7 : DELETE
+
+    // Supprimer un compte par son numéro
+    public int supprimer(String numero) throws SQLException {
+
+        String sql = "DELETE FROM compte WHERE numero = '" + numero + "'";
+
+        return executer(sql);
+    }
+
+    // Supprimer tous les comptes dont le solde est égal à zéro
+    public int supprimerSoldesNuls() throws SQLException {
+
+        String sql = "DELETE FROM compte WHERE solde = 0";
+
+        return executer(sql);
+    }
 }
