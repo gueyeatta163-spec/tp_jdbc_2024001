@@ -1,3 +1,4 @@
+
 package sn.isep.isepcash;
 
 import java.sql.Connection;
@@ -17,6 +18,7 @@ public class GestionComptes {
         this.bd = bd;
     }
 
+    // Exécuter une requête SQL
     private int executer(String sql) throws SQLException {
         try (Connection con = bd.ouvrir();
              Statement st = con.createStatement()) {
@@ -25,6 +27,7 @@ public class GestionComptes {
         }
     }
 
+    // Créer la table compte
     public void creerTable() throws SQLException {
 
         executer("DROP TABLE IF EXISTS compte");
@@ -41,6 +44,7 @@ public class GestionComptes {
         System.out.println("Table compte créée avec succès !");
     }
 
+    // Afficher les colonnes
     public List<String> colonnes() throws SQLException {
 
         List<String> resultat = new ArrayList<>();
@@ -58,6 +62,7 @@ public class GestionComptes {
         return resultat;
     }
 
+    // Ajouter un compte
     public boolean ajouter(Compte c) throws SQLException {
 
         String sql = "INSERT INTO compte (numero, titulaire, type, solde) VALUES ('"
@@ -79,7 +84,7 @@ public class GestionComptes {
         }
     }
 
-    // Méthode privée pour récupérer les comptes
+    // Récupérer les comptes
     private List<Compte> selectionner(String sql) throws SQLException {
 
         List<Compte> comptes = new ArrayList<>();
@@ -112,7 +117,7 @@ public class GestionComptes {
         return selectionner(sql);
     }
 
-    // Trouver un compte par son numéro
+    // Trouver un compte
     public Compte trouver(String numero) throws SQLException {
 
         String sql = "SELECT * FROM compte WHERE numero = '" + numero + "'";
@@ -169,4 +174,35 @@ public class GestionComptes {
 
         return statistiques;
     }
+
+    // PARTIE 6 : UPDATE
+
+    // Déposer de l'argent
+    public int deposer(String numero, long montant) throws SQLException {
+
+        String sql = "UPDATE compte SET solde = solde + "
+                + montant + " WHERE numero = '" + numero + "'";
+
+        return executer(sql);
+    }
+
+    // Modifier le titulaire
+    public int changerTitulaire(String numero, String titulaire)
+            throws SQLException {
+
+        String sql = "UPDATE compte SET titulaire = '"
+                + titulaire + "' WHERE numero = '" + numero + "'";
+
+        return executer(sql);
+    }
+
+    // Ajouter un bonus par type
+    public int bonusParType(String type, long bonus) throws SQLException {
+
+        String sql = "UPDATE compte SET solde = solde + "
+                + bonus + " WHERE type = '" + type + "'";
+
+        return executer(sql);
+    }
+
 }

@@ -89,3 +89,14 @@ Parce que le numéro du compte est une clé primaire. Il est donc unique : la re
 **14. Pourquoi faire la somme en SQL avec `SUM` plutôt que de charger tous les comptes en Java ?**
 
 Parce que SQL effectue directement le calcul dans la base de données. Cela évite de transférer tous les comptes en Java et rend le traitement plus efficace.
+### Question 15 : Pourquoi écrire `solde = solde + 50000` plutôt que de lire le solde en Java, d'ajouter, puis d'écrire le résultat ?
+
+**Réponse :**
+
+Parce que l'opération est directement effectuée dans la base de données. Cela évite de récupérer le solde en Java, de faire le calcul manuellement et de renvoyer le résultat. C'est plus simple et cela réduit les risques de perdre une modification lorsque plusieurs opérations sont effectuées en même temps.
+
+### Question 16 : Qu'aurait fait `bonusParType` si on avait oublié le `WHERE` ?
+
+**Réponse :**
+
+Sans la clause `WHERE`, la requête aurait ajouté le bonus à tous les comptes de la table, quel que soit leur type. Le nombre de lignes modifiées aurait donc correspondu au nombre total de comptes.
