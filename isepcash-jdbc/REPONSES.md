@@ -23,3 +23,42 @@ La dépendance `com.mysql:mysql-connector-j` apparaît dans l'arbre des dépenda
 Le dossier target contient les fichiers compilés (.class), les sources générées et les informations de compilation.
 
 Il ne faut pas le pousser sur GitHub parce que Maven peut le recréer automatiquement.
+## Partie 2 — Connexion JDBC
+
+### Question 5 — Que se passe-t-il si MySQL est arrêté ou si le mot de passe est incorrect ?
+
+Si MySQL est arrêté, Java ne peut pas établir la connexion à la base de données. Une exception `SQLException` est déclenchée.
+
+Si le mot de passe est incorrect, MySQL refuse la connexion et renvoie une erreur d'authentification, par exemple :
+
+`Access denied for user 'isep'@'localhost'`
+
+### Question 6 — Que se passe-t-il si on retire la dépendance mysql-connector-j du pom.xml ?
+
+Java ne trouve plus le pilote JDBC de MySQL.
+
+Lors de l'exécution, une erreur apparaît :
+
+`No suitable driver found for jdbc:mysql://localhost:3306/isepcash`
+
+Cela signifie que le pilote permettant à Java de communiquer avec MySQL est absent.
+
+### Question 7 — Pourquoi ne faut-il jamais pousser un vrai mot de passe dans db.properties sur GitHub ?
+
+Parce que le dépôt GitHub peut être accessible à d'autres personnes. Elles pourraient récupérer le mot de passe et accéder à la base de données.
+
+Il faut donc protéger les informations sensibles et éviter de publier les vrais identifiants de connexion.
+**Question 8 : Pourquoi commencer par DROP TABLE IF EXISTS ? Que se passe-t-il au deuxième lancement sans cette ligne ?**
+
+On utilise `DROP TABLE IF EXISTS` pour supprimer la table si elle existe déjà avant de la recréer. Sans cette instruction, le deuxième lancement provoque une erreur, car la table existe déjà.
+
+**Question 9 : Pourquoi colonnes() utilise-t-elle executeQuery et pas executeUpdate ?**
+
+La méthode `colonnes()` utilise `executeQuery()` parce que `SHOW COLUMNS` récupère des informations sur les colonnes de la table et renvoie un `ResultSet`. `executeUpdate()` sert plutôt aux requêtes qui modifient les données ou la structure de la base.
+**8. Pourquoi commencer par DROP TABLE IF EXISTS ?**
+
+Cette instruction permet de supprimer la table si elle existe déjà avant de la recréer. Sans elle, le deuxième lancement provoque une erreur, car la table existe déjà.
+
+**9. Pourquoi colonnes() utilise-t-elle executeQuery et pas executeUpdate ?**
+
+Parce que `SHOW COLUMNS` récupère des informations sur les colonnes et renvoie un `ResultSet`. `executeQuery()` permet de lire ces résultats.
